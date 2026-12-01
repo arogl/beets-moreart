@@ -354,7 +354,7 @@ class MoreArtPlugin(BeetsPlugin):
                 saved = 0
                 for index, image_bytes in enumerate(images, start=1):
                     if art_type == "discart" and len(images) > 1:
-                        filename = f"discart {index}.jpg"
+                        filename = f"discart{index}.jpg"
                     else:
                         filename = f"{art_type}.jpg"
                     path = os.path.join(album_dir, filename)
