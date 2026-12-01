@@ -106,6 +106,20 @@ def test_relative_album_path_uses_library_directory_without_filepath(tmp_path):
     assert MoreArtPlugin._album_directory(album) == str(album_dir)
 
 
+def test_relative_album_path_is_resolved_before_syspath(tmp_path, monkeypatch):
+    album_dir = tmp_path / "Artist" / "Album"
+    album_dir.mkdir(parents=True)
+    album = SimpleNamespace(
+        path=os.fsencode("Artist/Album"),
+        _db=SimpleNamespace(directory=str(tmp_path)),
+    )
+    syspath = Mock(side_effect=lambda path: path)
+    monkeypatch.setattr("beetsplug.moreart.plugin.syspath", syspath)
+
+    assert MoreArtPlugin._album_directory(album) == str(album_dir)
+    syspath.assert_called_once_with(str(album_dir))
+
+
 def test_missing_album_directory_is_skipped_before_fetching(tmp_path):
     plugin = MoreArtPlugin()
     plugin._log = Mock()

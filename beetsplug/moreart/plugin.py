@@ -197,9 +197,16 @@ class MoreArtPlugin(BeetsPlugin):
     def _album_directory(album: Any) -> str:
         album_dir = os.fsdecode(album.path)  # no syspath yet
         if not os.path.isabs(album_dir):
-            library_dir = getattr(getattr(album, "_db", None), "directory", None)
-            if library_dir:
-                album_dir = os.path.join(os.fsdecode(library_dir), album_dir)
+            filepath = getattr(album, "filepath", None)
+            if filepath is not None:
+                absolute_filepath = os.fsdecode(os.fspath(filepath))
+                if os.path.isabs(absolute_filepath):
+                    album_dir = absolute_filepath
+
+            if not os.path.isabs(album_dir):
+                library_dir = getattr(getattr(album, "_db", None), "directory", None)
+                if library_dir:
+                    album_dir = os.path.join(os.fsdecode(library_dir), album_dir)
         return syspath(os.path.abspath(album_dir))
 
     def commands(self) -> list[Any]:
